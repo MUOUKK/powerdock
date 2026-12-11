@@ -1,0 +1,22 @@
+# ===== 依赖与构建产物 =====
+node_modules/
+dist2/
+dist/
+build/Modern_minimalist_*.png
+build/*.blockmap
+
+# ===== 开发草稿 =====
+__stg9/
+
+# ===== 内部文档 =====
+交接文档.md
+
+# ===== 工具目录 =====
+.workbuddy/
+.trae/
+.trae-html-share-packages/
+.screenshots/
+
+# ===== 系统杂物 =====
+Thumbs.db
+Desktop.ini

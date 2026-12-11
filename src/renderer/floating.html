@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>PowerDock Float</title>
+  <link rel="stylesheet" href="floating.css" />
+</head>
+<body>
+  <div id="float-shell">
+    <!-- 拖拽区标题 -->
+    <div id="float-head">
+      <span class="f-dot"></span>
+      <span id="float-title">PowerDock</span>
+      <span id="float-summary">--</span>
+    </div>
+    <!-- 设备行 -->
+    <div id="float-rows"></div>
+  </div>
+  <!-- 贴边停靠态：竖向电量条（必须在 shell 外：停靠时 shell 整体隐藏，挂件要独立显示） -->
+  <div id="float-dock">
+    <div id="dock-fill"></div>
+    <span id="dock-pct">--</span>
+  </div>
+  <script src="floating.js"></script>
+</body>
+</html>

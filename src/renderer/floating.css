@@ -1,0 +1,173 @@
+/* ============ PowerDock 悬浮条 ============ */
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+/* 窗口为透明（force-scale-1 后实测健康），body 全透明；可见内容由壳/电量条绘制 */
+html, body { height: 100%; background: transparent; overflow: hidden; }
+
+:root { --f-accent: #6EE7A0; }
+
+body {
+  font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --f-bg: rgba(14, 18, 17, 0.82);
+  --f-card: rgba(255, 255, 255, 0.06);
+  --f-border: rgba(255, 255, 255, 0.10);
+  --f-text: #EAF2EE;
+  --f-dim: #8FA39A;
+}
+body.light {
+  --f-bg: rgba(255, 255, 255, 0.85);
+  --f-card: rgba(0, 0, 0, 0.04);
+  --f-border: rgba(0, 0, 0, 0.08);
+  --f-text: #17211C;
+  --f-dim: #6B7A73;
+}
+body.translucent { --f-bg: rgba(20, 24, 23, 0.35); }
+
+#float-shell {
+  height: 100%;
+  display: flex; flex-direction: column;
+  background: #101613f5;
+  border: 1px solid var(--f-border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: all .25s;
+}
+
+/* 标题拖拽区：拖拽由渲染层 mousedown + 主进程自管拖拽实现（见 floating.js / main.js），
+   不用 -webkit-app-region——该路径的合成器命中在本机混合 DPI 下不稳定 */
+#float-head {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 12px 4px;
+  font-size: 12px;
+  color: var(--f-dim);
+  cursor: grab;
+}
+#float-head:active { cursor: grabbing; }
+.f-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--f-accent); box-shadow: 0 0 8px var(--f-accent); }
+#float-title { font-weight: 600; color: var(--f-text); letter-spacing: .3px; }
+#float-summary { flex: 1; text-align: right; font-size: 11px; }
+
+/* 设备行 */
+#float-rows { flex: 1; padding: 4px 10px 10px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+#float-rows::-webkit-scrollbar { width: 0; display: none; }
+#float-rows::-webkit-scrollbar-track { background: transparent; }
+#float-rows::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--f-accent) 45%, transparent); border-radius: 3px; }
+#float-rows::-webkit-scrollbar-thumb:hover { background: var(--f-accent); }
+.f-row {
+  display: flex; align-items: center; gap: 9px;
+  background: var(--f-card);
+  border-radius: 10px;
+  padding: 7px 10px;
+  flex: 0 0 auto;
+}
+.f-icon { font-size: 14px; color: var(--f-text); line-height: 1; transform: translateY(-.5px); }
+.f-name {
+  font-size: 12px; color: var(--f-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 42%;
+}
+.f-track { flex: 1; height: 7px; border-radius: 5px; background: rgba(128,128,128,.22); overflow: hidden; }
+.f-fill {
+  height: 100%; border-radius: 5px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--f-accent) 60%, #0000), var(--f-accent));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--f-accent) 55%, transparent);
+  transition: width .6s cubic-bezier(.22,.8,.3,1);
+}
+.f-fill.low { background: linear-gradient(90deg, #a33, #FF6B6B); box-shadow: 0 0 8px #ff6b6b88; }
+.f-pct { font-size: 13px; font-weight: 800; color: var(--f-accent); min-width: 40px; text-align: right; }
+.f-pct.low { color: #FF6B6B; }
+
+/* 停靠态：透明窗口内只画一条贴边的电量细条（10px），其余区域全透明 */
+#float-dock {
+  position: fixed; inset: 0;
+  display: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 99;
+  overflow: hidden;
+}
+body.docked #float-dock { display: block; }
+#float-dock #dock-pct { display: none; } /* 挂件只留电量条 */
+body.docked #float-shell { display: none; }
+
+/* 电量细条：贴停靠边绘制（条贴屏幕边缘，透明余量朝屏内） */
+#dock-fill {
+  position: absolute;
+  background: linear-gradient(to top, var(--f-accent) var(--batt, 62%), rgba(255,255,255,0.14) var(--batt, 62%));
+  border-radius: 2px;
+}
+body[data-edge="left"] #dock-fill   { left: 0; top: 0; bottom: 0; width: 10px; }
+body[data-edge="right"] #dock-fill  { right: 0; top: 0; bottom: 0; width: 10px; }
+body[data-edge="top"] #dock-fill    { top: 0; left: 0; right: 0; height: 10px; background: linear-gradient(to right, var(--f-accent) var(--batt, 62%), rgba(255,255,255,0.14) var(--batt, 62%)); }
+body[data-edge="bottom"] #dock-fill { bottom: 0; left: 0; right: 0; height: 10px; background: linear-gradient(to right, var(--f-accent) var(--batt, 62%), rgba(255,255,255,0.14) var(--batt, 62%)); }
+#float-dock.low #dock-fill {
+  background: linear-gradient(to top, #FF6B6B var(--batt, 62%), rgba(255,255,255,0.10) var(--batt, 62%));
+}
+body[data-edge="top"] #float-dock.low #dock-fill,
+body[data-edge="bottom"] #float-dock.low #dock-fill {
+  background: linear-gradient(to right, #FF6B6B var(--batt, 62%), rgba(255,255,255,0.10) var(--batt, 62%));
+}
+/* 充电中：电量条流光（能量注入的方向感） */
+#float-dock.charging #dock-fill::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, transparent 0%, rgba(255,255,255,0.5) 50%, transparent 100%);
+  background-size: 100% 36%;
+  background-repeat: no-repeat;
+  animation: dock-charge-flow 1.6s linear infinite;
+}
+@keyframes dock-charge-flow {
+  0% { background-position: 0 110%; }
+  100% { background-position: 0 -46%; }
+}
+
+/* 低电量：填充条呼吸闪烁（窗口内可见的提醒） */
+body.docked #float-dock.low #dock-fill { animation: dock-low-blink 1.6s ease-in-out infinite; }
+@keyframes dock-low-blink { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+#dock-pct {
+  position: static;
+  font-size: 11px; font-weight: 800; color: var(--f-accent);
+  line-height: 1;
+}
+#dock-pct.low { color: #FF6B6B; }
+#float-dock.low #dock-fill {
+  background: linear-gradient(to top, #FF6B6B var(--batt, 62%), rgba(255,255,255,0.06) var(--batt, 62%));
+  box-shadow: 0 0 8px rgba(255,107,107,0.5);
+}
+body.docked #float-dock.low { animation: dock-low-pulse 2s ease-in-out infinite; }
+@keyframes dock-low-pulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(0, 0, 0, 0.5); }
+  50% { box-shadow: 0 0 14px rgba(255, 107, 107, 0.55); }
+}
+body[data-edge="top"] #float-dock.low #dock-fill, body[data-edge="bottom"] #float-dock.low #dock-fill {
+  background: linear-gradient(to right, #FF6B6B var(--batt, 62%), rgba(255,255,255,0.06) var(--batt, 62%));
+}
+.hidden { display: none !important; }
+
+/* ===== 呈现保活（关键）：光标静止压在窗口上时程序化定位，会让合成器停止呈现帧
+   （窗口隐形 + 拖拽区失效）。持续产生新帧使其从机制上不可能发生。
+   opacity 0.999↔1 每 0.5s 切换，视觉不可感知，合成开销可忽略。 ===== */
+#float-shell, #float-dock { animation: pd-keepalive 1s steps(2, jump-none) infinite; }
+@keyframes pd-keepalive { 0% { opacity: 0.999; } 100% { opacity: 1; } }
+
+/* ===== 贴边过渡动画（GPU 加速，流畅度来源） ===== */
+#float-shell, #float-dock { will-change: transform, opacity; }
+body.anim-collapse #float-shell {
+  opacity: 0; transform: scale(.86) translateY(10px);
+  transition: opacity .18s ease-in, transform .2s cubic-bezier(.4,0,.7,.2);
+}
+body.anim-expand #float-shell {
+  animation: pd-pop .3s cubic-bezier(.2,.9,.3,1.2) both;
+}
+body.anim-prep #float-shell { opacity: 0; transition: opacity .1s; }
+body.anim-prep #float-dock { opacity: 0; transition: opacity .12s; } /* 展开补间期间药丸细条淡出 */
+body.anim-expand #float-dock { opacity: 0; }
+@keyframes pd-pop {
+  0%   { opacity: 0; transform: scale(.9) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+body.docked #float-dock { animation: pd-dock-in .24s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes pd-dock-in {
+  0%   { opacity: 0; transform: scale(.7); }
+  100% { opacity: 1; transform: scale(1); }
+}
+

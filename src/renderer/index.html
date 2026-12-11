@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>PowerDock</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="devices">
+  <!-- 自定义标题栏 -->
+  <div id="titlebar">
+    <div class="brand"><span class="dot"></span>PowerDock</div>
+    <div class="tb-actions">
+      <button class="tb-btn" id="btn-min" title="最小化">&#x2500;</button>
+      <button class="tb-btn" id="btn-close" title="隐藏到托盘">&#x2715;</button>
+    </div>
+  </div>
+
+  <!-- 顶栏：标题 + 刷新 -->
+  <header id="topbar">
+    <h1 id="page-title">设备电量</h1>
+    <button id="btn-rescan" class="ghost-btn" title="立即刷新">&#8635; 刷新</button>
+  </header>
+
+  <!-- 设备页 -->
+  <main id="page-devices" class="page">
+    <div id="device-list"></div>
+    <button id="btn-manage" class="ghost-btn full">&#9881; 管理设备</button>
+  </main>
+
+  <!-- 历史页 -->
+  <main id="page-history" class="page hidden">
+    <div class="card">
+      <div class="card-title">电量历史 · 近 24 小时</div>
+      <canvas id="history-canvas" width="400" height="220"></canvas>
+      <div id="history-legend" class="legend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">预计续航</div>
+      <div id="eta-list"></div>
+    </div>
+  </main>
+
+  <!-- 统计页 -->
+  <main id="page-usage" class="page hidden">
+    <div class="card">
+      <div class="card-title">近 7 天使用时长</div>
+      <canvas id="usage-canvas" width="400" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">设备使用排行（累计）</div>
+      <div id="usage-rank"></div>
+    </div>
+  </main>
+
+  <!-- 设置页 -->
+  <main id="page-settings" class="page hidden">
+    <div class="card">
+      <div class="card-title">外观与位置</div>
+
+      <div class="row"><label>UI 主题色</label></div>
+      <div class="swatches" id="ui-swatches"></div>
+      <div class="row"><input type="color" id="ui-custom" /><span class="hint">自定义主题色</span></div>
+
+      <div class="row"><label>界面明暗</label></div>
+      <div class="seg" id="seg-theme">
+        <button data-v="dark">深色</button><button data-v="light">浅色</button>
+      </div>
+
+      <div class="row"><label>悬浮图标色</label></div>
+      <div class="swatches" id="float-swatches"></div>
+      <div class="row"><input type="color" id="float-custom" /><span class="hint">自定义悬浮色</span></div>
+
+      <div class="row"><label>跟随 UI 主题色</label><div class="toggle" id="t-follow"></div></div>
+      <div class="row"><label>图标透明背景</label><div class="toggle" id="t-translucent"></div></div>
+      <div class="row"><label>显示有线设备 <span class="hint">仅显示真实名称的输入设备</span></label><div class="toggle" id="t-showwired"></div></div>
+      <div class="row"><label>悬浮条贴边隐藏 <span class="hint">拖到屏幕边自动缩成电量条，鼠标碰触展开</span></label><div class="toggle" id="t-edgedock"></div></div>
+
+      <div class="row"><label>悬浮条缩放</label></div>
+      <div class="seg" id="seg-scale">
+        <button data-v="80">80%</button><button data-v="100">100%</button><button data-v="120">120%</button>
+      </div>
+
+      <div class="row"><label>悬浮条位置</label></div>
+      <div class="seg" id="seg-corner">
+        <button data-v="none">自由</button><button data-v="right-bottom">靠右下角</button>
+      </div>
+
+      <button class="ghost-btn full" id="btn-reset-appearance">恢复默认外观</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">提醒与数据</div>
+      <div class="row"><label>低电量通知</label><div class="toggle" id="t-notify"></div></div>
+      <div class="row"><label>阈值 <span id="th-val">20</span>%</label>
+        <input type="range" id="th-range" min="5" max="50" step="5" /></div>
+      <div class="row"><label>演示模式</label><div class="toggle" id="t-demo"></div></div>
+      <div class="row"><label>开机自启</label><div class="toggle" id="t-autostart"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">设备适配</div>
+      <div id="adaptation-grid" class="adp-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">关于</div>
+      <div class="hint">PowerDock v1.1.0 · 电量读取：系统电池 / 蓝牙 GATT / 品牌接收器私有协议</div>
+    </div>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav id="tabbar">
+    <button data-page="devices" class="active">设备</button>
+    <button data-page="history">历史</button>
+    <button data-page="usage">统计</button>
+    <button data-page="settings">设置</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

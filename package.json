@@ -1,0 +1,48 @@
+{
+  "name": "powerdock",
+  "productName": "PowerDock",
+  "version": "1.1.4",
+  "description": "PowerDock - 鼠标/耳机等外设电量监控悬浮条与面板",
+  "main": "src/main/main.js",
+  "author": "fazai",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.fazai.powerdock",
+    "productName": "PowerDock",
+    "directories": {
+      "output": "dist2",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon_v2.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PowerDock",
+      "uninstallDisplayName": "PowerDock 设备电量管理"
+    },
+    "portable": {
+      "artifactName": "PowerDock-Portable-${version}.exe"
+    }
+  }
+}
